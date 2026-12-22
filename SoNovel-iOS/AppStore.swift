@@ -29,7 +29,7 @@ final class AppStore: ObservableObject {
 
     private init() {
         var prefs = ClientPreferences()
-        prefs.serverURL = UserDefaults.standard.string(forKey: "serverURL") ?? "http://localhost:7765"
+        prefs.serverURL = UserDefaults.standard.string(forKey: "serverURL") ?? "https://w.lizong.top"
         prefs.format = DownloadFormat(rawValue: UserDefaults.standard.string(forKey: "format") ?? "") ?? .serverDefault
         prefs.language = ContentLanguage(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .auto
         if defaults.object(forKey: "concurrency") != nil {
