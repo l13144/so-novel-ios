@@ -26,6 +26,7 @@ final class AppStore: ObservableObject {
 
     @Published var toast: String?
     @Published var sharedFileURL: URL?
+    @Published var readerDocument: ReaderDocument?
 
     private init() {
         var prefs = ClientPreferences()
@@ -124,6 +125,16 @@ final class AppStore: ObservableObject {
             try await api.deleteBook(filename: book.name)
             await loadLocalBooks()
             showToast("已删除 \(book.name)")
+        } catch {
+            showToast(error.localizedDescription)
+        }
+    }
+
+    /// 取回并解析为内置阅读器文档，点书即可直接阅读
+    func openBook(_ book: LocalBookItem) async {
+        do {
+            let data = try await api.fetchBookFile(filename: book.name)
+            readerDocument = try BookParser.parse(data: data, filename: book.name)
         } catch {
             showToast(error.localizedDescription)
         }
