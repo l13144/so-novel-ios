@@ -203,7 +203,7 @@ final class APIClient {
                 do {
                     let url = try makeURL("/download-progress")
                     let (bytes, response) = try await session.bytes(for: URLRequest(url: url))
-                    guard response.statusCode == 200 else {
+                    guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                         throw APIError.invalidResponse
                     }
                     for try await line in bytes.lines {
