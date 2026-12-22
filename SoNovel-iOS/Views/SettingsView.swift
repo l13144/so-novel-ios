@@ -11,7 +11,7 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section("服务器") {
-                    TextField("http://192.168.1.10:7765", text: $serverInput)
+                    TextField("https://w.lizong.top", text: $serverInput)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
                         .keyboardType(.URL)
@@ -88,7 +88,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Text("iOS 客户端需要连接正在运行的 so-novel Web 服务。可在 Mac / NAS 上用 Docker 启动：\n\ndocker run -d --name sonovel -p 7765:7765 -e JAVA_OPTS='-Dmode=web' ghcr.io/freeok/sonovel:latest\n\n然后在此处填写 Mac 或 NAS 的局域网 IP，例如 http://192.168.1.10:7765。iPhone 与服务器需在同一网络，或配置远程访问。")
+                    Text("已预置云端服务地址 https://w.lizong.top，安装后即可直接使用。\n\n如需改用自己搭建的服务端，可在 Mac / NAS 上用 Docker 启动：\n\ndocker run -d --name sonovel -p 7765:7765 -e JAVA_OPTS='-Dmode=web' ghcr.io/freeok/sonovel:latest\n\n然后把上方地址改成你的服务地址即可。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
