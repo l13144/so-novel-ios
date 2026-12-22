@@ -45,6 +45,9 @@ struct ContentView: View {
                 ShareSheet(items: [url])
             }
         }
+        .fullScreenCover(item: $store.readerDocument) { document in
+            ReaderView(document: document)
+        }
         .task {
             await store.connect()
         }
