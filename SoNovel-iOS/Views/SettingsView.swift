@@ -107,8 +107,8 @@ struct SettingsView: View {
 
     /// 隐藏服务地址等内部信息，仅保留可读的错误原因
     private var sanitizedError: String {
-        guard !store.connectionError.isEmpty else { return "" }
-        var text = store.connectionError!
+        guard let error = store.connectionError, !error.isEmpty else { return "" }
+        var text = error
         if !store.preferences.serverURL.isEmpty {
             text = text.replacingOccurrences(of: store.preferences.serverURL, with: "服务")
         }
