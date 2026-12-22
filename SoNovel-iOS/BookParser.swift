@@ -170,7 +170,7 @@ enum BookParser {
 
         // 解析 manifest: id -> href
         var manifest: [String: String] = [:]
-        for match in matches(in: opfXML, pattern: #"<item\b[^>]*>"#) {
+        for match in matches(in: opfXML, pattern: #"<(?:[a-zA-Z0-9]+:)?item\b[^>]*>"#) {
             let tag = (opfXML as NSString).substring(with: match)
             guard let id = firstCapture(in: tag, pattern: #"id="([^"]+)""#),
                   let href = firstCapture(in: tag, pattern: #"href="([^"]+)""#) else { continue }
@@ -179,7 +179,7 @@ enum BookParser {
 
         // 按 spine 顺序取章节
         var spineIDs: [String] = []
-        for match in matches(in: opfXML, pattern: #"<itemref\b[^>]*>"#) {
+        for match in matches(in: opfXML, pattern: #"<(?:[a-zA-Z0-9]+:)?itemref\b[^>]*>"#) {
             let tag = (opfXML as NSString).substring(with: match)
             if let idref = firstCapture(in: tag, pattern: #"idref="([^"]+)""#) {
                 spineIDs.append(idref)
