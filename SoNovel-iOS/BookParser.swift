@@ -97,7 +97,7 @@ private final class SimpleZIP {
             let status = output.withUnsafeMutableBytes { outRaw -> Int32 in
                 stream.next_out = outRaw.baseAddress?.assumingMemoryBound(to: Bytef.self)
                 stream.avail_out = uInt(expected)
-                return inflate(&stream, 4) // Z_FINISH
+                return zlib.inflate(&stream, 4) // Z_FINISH
             }
             guard status == Z_STREAM_END || status == Z_OK else { return nil }
             return Data(output.prefix(Int(stream.total_out)))
@@ -171,7 +171,7 @@ enum BookParser {
         // 解析 manifest: id -> href
         var manifest: [String: String] = [:]
         for match in matches(in: opfXML, pattern: #"<(?:[a-zA-Z0-9]+:)?item\b[^>]*>"#) {
-            let tag = (opfXML as NSString).substring(with: match)
+            let tag = (opfXML as NSString).substring(with: match.range)
             guard let id = firstCapture(in: tag, pattern: #"id="([^"]+)""#),
                   let href = firstCapture(in: tag, pattern: #"href="([^"]+)""#) else { continue }
             manifest[id] = href
@@ -180,7 +180,7 @@ enum BookParser {
         // 按 spine 顺序取章节
         var spineIDs: [String] = []
         for match in matches(in: opfXML, pattern: #"<(?:[a-zA-Z0-9]+:)?itemref\b[^>]*>"#) {
-            let tag = (opfXML as NSString).substring(with: match)
+            let tag = (opfXML as NSString).substring(with: match.range)
             if let idref = firstCapture(in: tag, pattern: #"idref="([^"]+)""#) {
                 spineIDs.append(idref)
             }
@@ -229,9 +229,9 @@ enum BookParser {
 
         if matches.count > 1 {
             for (i, m) in matches.enumerated() {
-                let title = (content as NSString).substring(with: m).trimmingCharacters(in: .whitespacesAndNewlines)
-                let bodyStart = m.location + m.length
-                let bodyEnd = i + 1 < matches.count ? matches[i + 1].location : content.utf16.count
+                let title = (content as NSString).substring(with: m.range).trimmingCharacters(in: .whitespacesAndNewlines)
+                let bodyStart = m.range.location + m.range.length
+                let bodyEnd = i + 1 < matches.count ? matches[i + 1].range.location : content.utf16.count
                 guard bodyEnd > bodyStart else { continue }
                 let body = (content as NSString).substring(with: NSRange(location: bodyStart, length: bodyEnd - bodyStart))
                 chapters.append(ReaderChapter(title: title, html: htmlFromPlainText(body), baseURL: nil))
