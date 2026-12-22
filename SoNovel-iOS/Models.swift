@@ -134,7 +134,7 @@ enum ContentLanguage: String, CaseIterable, Identifiable {
 }
 
 struct ClientPreferences {
-    var serverURL: String = "http://localhost:7765"
+    var serverURL: String = "https://w.lizong.top"
     var format: DownloadFormat = .serverDefault
     var language: ContentLanguage = .auto
     var concurrency: Int? = nil
