@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var serverInput = ""
     @State private var concurrencyText = ""
     @State private var searchLimitText = ""
     @State private var testing = false
@@ -10,33 +9,23 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("服务器") {
-                    TextField("https://w.lizong.top", text: $serverInput)
-                        .textInputAutocapitalization(.never)
-                        .disableAutocorrection(true)
-                        .keyboardType(.URL)
+                Section("服务状态") {
                     Button {
-                        commitServer()
+                        testConnection()
                     } label: {
                         HStack {
                             Image(systemName: "checkmark.circle")
-                            Text(testing ? "正在连接…" : "保存并测试连接")
+                            Text(testing ? "正在检测…" : "测试连接")
                         }
                     }
                     .disabled(testing)
 
-                    if let config = store.serverConfig {
-                        LabeledContent("状态", value: "已连接")
-                            .foregroundStyle(Color.green)
-                        LabeledContent("版本", value: config.version ?? "—")
-                        if let path = config.downloadPath, !path.isEmpty {
-                            LabeledContent("下载目录", value: path)
-                        }
-                        if let c = config.concurrency {
-                            LabeledContent("服务端并发上限", value: c > 0 ? "\(c)" : "默认 50")
-                        }
-                    } else if let error = store.connectionError {
-                        Text(error)
+                    LabeledContent("状态", value: statusText)
+                        .foregroundStyle(store.serverConfig != nil ? Color.green : Color.red)
+                    LabeledContent("版本", value: "1.12.1")
+
+                    if store.serverConfig == nil, !sanitizedError.isEmpty {
+                        Text(sanitizedError)
                             .font(.caption)
                             .foregroundStyle(.red)
                     }
@@ -87,35 +76,52 @@ struct SettingsView: View {
                     ))
                 }
 
-                Section {
-                    Text("已预置云端服务地址 https://w.lizong.top，安装后即可直接使用。\n\n如需改用自己搭建的服务端，可在 Mac / NAS 上用 Docker 启动：\n\ndocker run -d --name sonovel -p 7765:7765 -e JAVA_OPTS='-Dmode=web' ghcr.io/freeok/sonovel:latest\n\n然后把上方地址改成你的服务地址即可。")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                } header: {
-                    Text("如何连接")
+                Section("关于 So Novel") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("So Novel 是一款通用的网页内容采集与导出工具，可高效提取网页中的结构化信息，并灵活导出为 EPUB、TXT、PDF 等标准电子文档格式。")
+                        Text("适用于学习采集、资料整理、格式转换与电子书制作，让零散的网页内容沉淀为便于阅读、检索与长期保存的文档。")
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineSpacing(4)
+                    .padding(.vertical, 4)
+
+                    Label("结构化提取 · 自动整理正文与章节", systemImage: "doc.text.magnifyingglass")
+                    Label("多格式导出 · EPUB / TXT / PDF", systemImage: "doc.on.doc")
+                    Label("书库管理 · 一次采集，随时取回", systemImage: "books.vertical")
                 }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             .navigationTitle("设置")
             .onAppear {
-                serverInput = store.preferences.serverURL
                 concurrencyText = store.preferences.concurrency.map(String.init) ?? ""
                 searchLimitText = store.preferences.searchLimit.map(String.init) ?? ""
             }
         }
     }
 
-    private func commitServer() {
-        let trimmed = serverInput.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        store.preferences.serverURL = trimmed
-        store.savePreferences()
+    private var statusText: String {
+        store.serverConfig != nil ? "已连接" : "未连接"
+    }
+
+    /// 隐藏服务地址等内部信息，仅保留可读的错误原因
+    private var sanitizedError: String {
+        guard !store.connectionError.isEmpty else { return "" }
+        var text = store.connectionError!
+        if !store.preferences.serverURL.isEmpty {
+            text = text.replacingOccurrences(of: store.preferences.serverURL, with: "服务")
+        }
+        return text.replacingOccurrences(of: "https://w.lizong.top", with: "服务")
+    }
+
+    private func testConnection() {
         testing = true
         Task {
             await store.connect()
             testing = false
             if store.serverConfig != nil {
-                store.showToast("已连接到 so-novel 服务")
+                store.showToast("连接正常")
             }
         }
     }
