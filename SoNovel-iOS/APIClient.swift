@@ -32,7 +32,7 @@ final class APIClient {
 
     var baseURL: String {
         get {
-            UserDefaults.standard.string(forKey: "serverURL") ?? "http://localhost:7765"
+            UserDefaults.standard.string(forKey: "serverURL") ?? "https://w.lizong.top"
         }
         set {
             UserDefaults.standard.set(newValue, forKey: "serverURL")
