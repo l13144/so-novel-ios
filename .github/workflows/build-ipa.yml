@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     env:
       SIGNING_ENABLED: ${{ secrets.CERT_P12_BASE64 != '' && secrets.PROVISION_PROFILE_BASE64 != '' && secrets.P12_PASSWORD != '' }}
     steps:
